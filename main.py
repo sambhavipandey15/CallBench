@@ -1,59 +1,15 @@
+from pathlib import Path
 from runner import run_suite
+from scenario_loader import load_scenario
 
 
-ground_truth = {
-    "name": "Rahul",
-    "years_of_experience": 2,
-    "expected_salary_lpa": 18
-}
+scenario_path = Path(__file__).resolve().parent / "scenarios" / "recruitment.json"
 
-fields = [
-    "name",
-    "years_of_experience",
-    "expected_salary_lpa"
-]
+scenario = load_scenario(scenario_path)
 
-test_cases = [
-    {
-        "name": "Perfect Response",
-        "agent_output": {
-            "name": "Rahul",
-            "years_of_experience": 2,
-            "expected_salary_lpa": 18
-        }
-    },
-    {
-        "name": "Wrong Salary",
-        "agent_output": {
-            "name": "Rahul",
-            "years_of_experience": 2,
-            "expected_salary_lpa": 25
-        }
-    },
-    {
-        "name": "Missing Salary",
-        "agent_output": {
-            "name": "Rahul",
-            "years_of_experience": 2
-        }
-    },
-    {
-        "name": "Empty Salary",
-        "agent_output": {
-            "name": "Rahul",
-            "years_of_experience": 2,
-            "expected_salary_lpa": None
-        }
-    },
-    {
-        "name": "Wrong Name",
-        "agent_output": {
-            "name": "Simran",
-            "years_of_experience": 2,
-            "expected_salary_lpa": 18
-        }
-    }
-]
+ground_truth = scenario["ground_truth"]
+fields = scenario["fields"]
+test_cases = scenario["test_cases"]
 
 report = run_suite(ground_truth, test_cases, fields)
 

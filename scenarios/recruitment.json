@@ -1,0 +1,53 @@
+{
+    "ground_truth": {
+        "name": "Rahul",
+        "years_of_experience": 2,
+        "expected_salary_lpa": 18
+    },
+    "fields": [
+        "name",
+        "years_of_experience",
+        "expected_salary_lpa"
+    ],
+    "test_cases": [
+        {
+            "name": "Perfect Response",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 18
+            }
+        },
+        {
+            "name": "Wrong Salary",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 25
+            }
+        },
+        {
+            "name": "Missing Salary",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2
+            }
+        },
+        {
+            "name": "Empty Salary",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": null
+            }
+        },
+        {
+            "name": "Wrong Name",
+            "agent_output": {
+                "name": "Simran",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 18
+            }
+        }
+    ]
+}
