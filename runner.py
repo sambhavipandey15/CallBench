@@ -2,7 +2,47 @@
 from evaluator import evaluate_field
 
 
+def validate_config(ground_truth, fields):
+    if not isinstance(ground_truth, dict):
+        raise ValueError("Ground truth must be a dictionary")
+
+    if not isinstance(fields, list) or not fields:
+        raise ValueError("Fields must be a non-empty list")
+
+    for field in fields:
+        if not isinstance(field, str) or not field.strip():
+            raise ValueError("Field names must be non-empty strings")
+
+        if field not in ground_truth:
+            raise ValueError(
+                f"Field '{field}' is missing from ground truth"
+            )
+
+    if len(fields) != len(set(fields)):
+        raise ValueError("Duplicate fields are not allowed")
+
+
+def validate_test_case(test):
+    if not isinstance(test, dict):
+        raise ValueError("Test case must be a dictionary")
+
+    if "name" not in test:
+        raise ValueError("Test case is missing a name")
+
+    if not isinstance(test["name"], str) or not test["name"].strip():
+        raise ValueError("Test name must be a non-empty string")
+
+    if "agent_output" not in test:
+        raise ValueError("Test case is missing agent_output")
+
+    if not isinstance(test["agent_output"], dict):
+        raise ValueError("Agent output must be a dictionary")
+
+
 def run_test(ground_truth, test, fields):
+    validate_config(ground_truth, fields)
+    validate_test_case(test)
+
     overall_result = "PASS"
     field_results = {}
 
@@ -23,6 +63,11 @@ def run_test(ground_truth, test, fields):
 
 
 def run_suite(ground_truth, test_cases, fields):
+    validate_config(ground_truth, fields)
+
+    if not isinstance(test_cases, list):
+        raise ValueError("Test cases must be a list")
+
     test_results = []
     passed_tests = 0
     failed_tests = 0
