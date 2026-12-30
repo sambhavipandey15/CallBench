@@ -1,34 +1,38 @@
-def evaluate_field(ground_truth, agent_output, field):
+from comparators import compare_values
+
+
+def evaluate_field(ground_truth, agent_output, field, rule=None):
+    expected = ground_truth[field]
+
     if field not in agent_output:
         return {
             "status": "FAIL",
-            "expected": ground_truth[field],
+            "expected": expected,
             "actual": None,
             "reason": "Required field was not collected"
         }
 
-    elif agent_output[field] is None:
+    actual = agent_output[field]
+
+    if actual is None:
         return {
             "status": "FAIL",
-            "expected": ground_truth[field],
+            "expected": expected,
             "actual": None,
             "reason": "Field has no value"
         }
 
-    elif ground_truth[field] == agent_output[field]:
+    if compare_values(expected, actual, rule):
         return {
             "status": "PASS",
-            "expected": ground_truth[field],
-            "actual": agent_output[field],
+            "expected": expected,
+            "actual": actual,
             "reason": None
         }
 
-    else:
-        return {
-            "status": "FAIL",
-            "expected": ground_truth[field],
-            "actual": agent_output[field],
-            "reason": f"Expected {ground_truth[field]}, but agent returned {agent_output[field]}"
-            
-            
-        }   
+    return {
+        "status": "FAIL",
+        "expected": expected,
+        "actual": actual,
+        "reason": f"Expected {expected}, but agent returned {actual}"
+    }

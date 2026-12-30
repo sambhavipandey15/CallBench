@@ -1,0 +1,42 @@
+{
+    "ground_truth": {
+        "customer_name": "Priya",
+        "order_id": "ORD-1024",
+        "issue_type": "damaged_product",
+        "requested_resolution": "replacement"
+    },
+    "fields": [
+        "customer_name",
+        "order_id",
+        "issue_type",
+        "requested_resolution"
+    ],
+    "test_cases": [
+        {
+            "name": "Correct Information Collection",
+            "agent_output": {
+                "customer_name": "Priya",
+                "order_id": "ORD-1024",
+                "issue_type": "damaged_product",
+                "requested_resolution": "replacement"
+            }
+        },
+        {
+            "name": "Incorrect Resolution",
+            "agent_output": {
+                "customer_name": "Priya",
+                "order_id": "ORD-1024",
+                "issue_type": "damaged_product",
+                "requested_resolution": "refund"
+            }
+        },
+        {
+            "name": "Missing Order ID",
+            "agent_output": {
+                "customer_name": "Priya",
+                "issue_type": "damaged_product",
+                "requested_resolution": "replacement"
+            }
+        }
+    ]
+}

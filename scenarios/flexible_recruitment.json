@@ -1,0 +1,58 @@
+{
+    "ground_truth": {
+        "name": "Rahul",
+        "years_of_experience": 2,
+        "expected_salary_lpa": 18
+    },
+    "fields": [
+        "name",
+        "years_of_experience",
+        "expected_salary_lpa"
+    ],
+    "evaluation_rules": {
+        "name": {
+            "type": "case_insensitive"
+        },
+        "years_of_experience": {
+            "type": "exact_match"
+        },
+        "expected_salary_lpa": {
+            "type": "numeric_tolerance",
+            "tolerance": 0.5
+        }
+    },
+    "test_cases": [
+        {
+            "name": "Acceptable Variation",
+            "agent_output": {
+                "name": "rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 18.2
+            }
+        },
+        {
+            "name": "Outside Salary Tolerance",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 19
+            }
+        },
+        {
+            "name": "Incorrect Experience",
+            "agent_output": {
+                "name": "RAHUL",
+                "years_of_experience": 3,
+                "expected_salary_lpa": 18
+            }
+        },
+        {
+            "name": "Tolerance Boundary",
+            "agent_output": {
+                "name": "Rahul",
+                "years_of_experience": 2,
+                "expected_salary_lpa": 18.5
+            }
+        }
+    ]
+}

@@ -1,28 +1,49 @@
+
+import argparse
 from pathlib import Path
 from runner import run_suite
 from scenario_loader import load_scenario
 
 
-scenario_path = Path(__file__).resolve().parent / "scenarios" / "recruitment.json"
+def main():
+    parser = argparse.ArgumentParser(
+        description="CallBench - Conversational AI Evaluation Framework"
+    )
 
-scenario = load_scenario(scenario_path)
+    parser.add_argument(
+        "--scenario",
+        type=Path,
+        default=Path(__file__).resolve().parent / "scenarios" / "recruitment.json",
+        help="Path to a JSON scenario file"
+    )
 
-ground_truth = scenario["ground_truth"]
-fields = scenario["fields"]
-test_cases = scenario["test_cases"]
+    args = parser.parse_args()
 
-report = run_suite(ground_truth, test_cases, fields)
+    scenario = load_scenario(args.scenario)
 
-for test_result in report["test_results"]:
-    print("\nTEST:", test_result["name"])
+    ground_truth = scenario["ground_truth"]
+    fields = scenario["fields"]
+    test_cases = scenario["test_cases"]
+    rules = scenario.get("evaluation_rules")
 
-    for field, result in test_result["field_results"].items():
-        print(field, result["status"])
+    report = run_suite(
+        ground_truth, test_cases, fields, rules
+    )
 
-    print("OVERALL RESULT:", test_result["status"])
+    for test_result in report["test_results"]:
+        print("\nTEST:", test_result["name"])
 
-print("\n--- CALLBENCH SUMMARY ---")
-print("Total tests:", report["total_tests"])
-print("Passed:", report["passed_tests"])
-print("Failed:", report["failed_tests"])
-print(f"Pass rate: {report['pass_rate']:.2f}%")
+        for field, result in test_result["field_results"].items():
+            print(field, result["status"])
+
+        print("OVERALL RESULT:", test_result["status"])
+
+    print("\n--- CALLBENCH SUMMARY ---")
+    print("Total tests:", report["total_tests"])
+    print("Passed:", report["passed_tests"])
+    print("Failed:", report["failed_tests"])
+    print(f"Pass rate: {report['pass_rate']:.2f}%")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,159 +1,145 @@
+
 # CallBench
 
-**An open-source testing and evaluation framework for conversational AI agents.**
+A configurable testing and evaluation framework for conversational AI agents, designed to evolve into comprehensive voice AI testing infrastructure.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/Tests-19%20passing-brightgreen)
-![Development](https://img.shields.io/badge/Status-Active%20Development-orange)
-![Dependencies](https://img.shields.io/badge/Dependencies-Standard%20Library-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Tests](https://img.shields.io/badge/tests-38%20passing-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-standard%20library-blue)
+![Status](https://img.shields.io/badge/status-active%20development-orange)
 
-CallBench helps developers evaluate the accuracy, reliability and structured information extraction capabilities of conversational AI agents through reproducible test scenarios and deterministic evaluation.
+## Overview
 
-The project is being developed towards a comprehensive testing framework for voice AI agents, supporting simulated conversations, behavioural evaluation, failure detection and performance analysis.
+CallBench enables developers to systematically evaluate structured agent outputs against predefined requirements using reproducible test scenarios, configurable comparison strategies, and structured evaluation reports.
 
-## The Problem
+It addresses common conversational AI reliability problems, including incorrect information collection, missing attributes, incomplete responses, and inconsistent structured outputs.
 
-Conversational AI agents are increasingly deployed in recruitment, customer support, sales and enterprise workflows. However, evaluating their reliability remains challenging.
+## Features
 
-An agent may:
-
-- Collect incorrect information.
-- Miss required attributes.
-- Return incomplete or empty responses.
-- Misinterpret user inputs.
-- Fail to ask necessary follow-up questions.
-- Produce inconsistent results across conversations.
-
-Manual testing is time-consuming and difficult to reproduce at scale.
-
-CallBench aims to make conversational AI testing structured, repeatable and measurable.
-
-## Current Features
-
-- Deterministic field-level evaluation.
-- External JSON-based test scenarios.
-- Configurable ground truth and required fields.
-- Multi-test suite execution.
-- Missing-field and null-value detection.
-- Structured failure reasons.
-- Input configuration validation.
-- Automated result aggregation.
-- Test execution summaries and pass-rate calculation.
-- 19 passing automated tests.
-- No external runtime dependencies.
+- Configuration-driven evaluation engine
+- External JSON scenario definitions
+- Command-line scenario selection
+- Domain-independent evaluation
+- Configurable comparison strategies
+- Field-level and test-level verdicts
+- Missing and null value detection
+- Structured failure explanations
+- Suite-level evaluation metrics
+- Configuration validation and exception handling
+- 38 passing automated unit and integration tests
+- Zero external runtime dependencies
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[JSON Scenario] --> B[Scenario Loader]
-    B --> C[Application Entry Point]
-    C --> D[Test Runner]
-    D --> E[Field Evaluator]
-    E --> F[Structured Field Results]
-    F --> G[Test Results]
-    G --> H[Aggregated Suite Report]
+    A[Developer CLI] --> B[Scenario Loader]
+    B --> C[Configuration Validation]
+    C --> D[Test Suite Runner]
+    D --> E[Individual Test Runner]
+    E --> F[Field Evaluator]
+    F --> G[Comparison Engine]
+    G --> H[Structured Field Results]
+    H --> I[Test Verdict]
+    I --> J[Aggregated Evaluation Report]
 ```
 
-CallBench follows a modular architecture that separates configuration, evaluation, execution and reporting.
-
-| Component | Responsibility |
+| Module | Responsibility |
 |---|---|
-| Scenario Loader | Loads and deserializes external JSON configurations |
-| Test Runner | Coordinates test execution and aggregates results |
-| Evaluator | Compares agent responses against expected values |
-| Application Entry Point | Connects configuration, execution and reporting |
-| Automated Test Suite | Verifies evaluation, validation and execution behaviour |
+| main.py | CLI, application orchestration and reporting |
+| scenario_loader.py | JSON loading and structural validation |
+| runner.py | Configuration validation and test execution |
+| evaluator.py | Field-level evaluation and structured results |
+| comparators.py | Configurable comparison strategies |
 
 ## Getting Started
 
-### Prerequisites
+The current implementation uses Python's standard library and requires no additional package installation.
 
-- Python 3.10 or later
-- Git
-
-The current implementation uses Python's standard library and does not require additional package installation.
-
-### Installation
+Development and testing have been performed using Python 3.14.
 
 ```bash
 git clone https://github.com/sambhavipandey15/CallBench.git
 cd CallBench
 ```
 
-### Run CallBench
+### Run the default scenario
 
 ```bash
 python3 main.py
 ```
 
-The application loads the default recruitment scenario from `scenarios/recruitment.json`, executes the configured test cases and generates an evaluation summary.
+### Run a custom scenario
 
-## Defining Test Scenarios
+```bash
+python3 main.py --scenario scenarios/customer_support.json
+```
 
-CallBench uses JSON files to separate test configuration from application logic.
+### Display available CLI options
 
-A scenario consists of three primary elements:
+```bash
+python3 main.py --help
+```
 
-- `ground_truth`: Expected information that the agent should collect.
-- `fields`: Attributes required for successful evaluation.
-- `test_cases`: Agent responses to evaluate.
+## Scenario Configuration
 
-### Example Scenario
+A scenario defines ground truth, required fields, optional evaluation rules, and agent outputs.
 
 ```json
 {
     "ground_truth": {
         "name": "Rahul",
-        "expected_salary_lpa": 18
+        "salary": 18
     },
-    "fields": [
-        "name",
-        "expected_salary_lpa"
-    ],
+    "fields": ["name", "salary"],
+    "evaluation_rules": {
+        "name": {
+            "type": "case_insensitive"
+        },
+        "salary": {
+            "type": "numeric_tolerance",
+            "tolerance": 0.5
+        }
+    },
     "test_cases": [
         {
-            "name": "Correct Response",
+            "name": "Acceptable Variation",
             "agent_output": {
-                "name": "Rahul",
-                "expected_salary_lpa": 18
-            }
-        },
-        {
-            "name": "Incorrect Salary",
-            "agent_output": {
-                "name": "Rahul",
-                "expected_salary_lpa": 25
+                "name": "rahul",
+                "salary": 18.2
             }
         }
     ]
 }
 ```
 
-The default scenario can be modified in `scenarios/recruitment.json` without changing the evaluation engine.
+The example passes because the name comparison ignores capitalization and the salary difference falls within the configured tolerance.
 
-## Evaluation Logic
+## Comparison Strategies
 
-CallBench evaluates each required field independently.
-
-| Condition | Verdict |
+| Strategy | Behaviour |
 |---|---|
-| Actual value matches expected value | PASS |
-| Actual value differs from expected value | FAIL |
-| Required field is missing | FAIL |
-| Required field contains a null value | FAIL |
+| exact_match | Compares values using Python equality |
+| case_insensitive | Compares strings without capitalization differences |
+| numeric_tolerance | Accepts numerical differences within a specified tolerance |
 
-A test case passes only when every required field passes.
+Exact matching is the default for fields without an explicitly configured rule.
 
-Invalid test configurations are treated separately from agent evaluation failures.
+Invalid comparison strategies, incompatible ground-truth types and invalid tolerances are rejected as configuration errors.
 
-This distinction allows legitimate agent failures to be recorded without unnecessarily interrupting test suite execution.
+## Included Scenarios
 
-## Structured Evaluation Results
+| Scenario | Tests | Expected agent pass rate |
+|---|---:|---:|
+| Recruitment | 5 | 20.00% |
+| Customer support | 3 | 33.33% |
+| Flexible recruitment | 4 | 50.00% |
 
-The evaluator produces structured results containing the verdict, expected value, actual value and failure reason.
+These scenarios intentionally contain incorrect and incomplete agent outputs to demonstrate failure detection.
 
-Example:
+## Evaluation Report
+
+Each field evaluation returns structured information.
 
 ```json
 {
@@ -164,165 +150,141 @@ Example:
 }
 ```
 
-Structured results provide a foundation for future API integrations, dashboards and automated reporting.
+A test case passes only when every required field passes.
 
-## Example Output
-
-The included recruitment scenario evaluates five different agent responses.
+Example suite summary:
 
 ```text
-TEST: Perfect Response
-name PASS
-years_of_experience PASS
-expected_salary_lpa PASS
-OVERALL RESULT: PASS
-
-TEST: Wrong Salary
-name PASS
-years_of_experience PASS
-expected_salary_lpa FAIL
-OVERALL RESULT: FAIL
-
 --- CALLBENCH SUMMARY ---
-Total tests: 5
-Passed: 1
-Failed: 4
-Pass rate: 20.00%
+Total tests: 4
+Passed: 2
+Failed: 2
+Pass rate: 50.00%
 ```
 
-The output above is abbreviated for readability.
-
-The four failing scenarios are intentional. They demonstrate CallBench's ability to detect incorrect, missing and incomplete agent responses.
+Agent evaluation pass rates are distinct from automated software test pass rates.
 
 ## Project Structure
 
 ```text
 CallBench/
 ├── main.py
-├── evaluator.py
-├── runner.py
 ├── scenario_loader.py
+├── runner.py
+├── evaluator.py
+├── comparators.py
 ├── scenarios/
-│   └── recruitment.json
+│   ├── recruitment.json
+│   ├── customer_support.json
+│   └── flexible_recruitment.json
 ├── test_evaluator.py
 ├── test_runner.py
 ├── test_validation.py
 ├── test_scenario_loader.py
+├── test_comparators.py
+├── test_cli.py
 └── README.md
 ```
 
 ## Automated Testing
 
-CallBench includes automated tests covering:
-
-- Correct and incorrect field values.
-- Missing required attributes.
-- Null values.
-- Multi-field evaluation.
-- Test suite execution.
-- Empty test suites.
-- Evaluation statistics.
-- Invalid configurations.
-- JSON scenario loading.
-
-Run all tests:
-
 ```bash
 python3 -m unittest discover -v
 ```
 
-Current test status:
+Current test suite:
 
-```text
-Ran 19 tests
-OK
-```
+| Test module | Tests |
+|---|---:|
+| Evaluator | 4 |
+| Runner | 5 |
+| Input validation | 9 |
+| Scenario loader | 5 |
+| Comparators and rule integration | 11 |
+| CLI integration | 4 |
+| Total | 38 |
+
+Tests cover correct and incorrect values, missing fields, null values, invalid configurations, numerical boundaries, scenario loading, configurable rules, and command-line execution.
 
 ## Engineering Principles
 
-CallBench is built around the following principles:
-
-- **Deterministic evaluation:** Identical inputs should produce reproducible evaluation results.
-- **Separation of concerns:** Configuration, execution, evaluation and reporting have distinct responsibilities.
-- **Extensibility:** New test scenarios should not require changes to the core evaluation engine.
-- **Defensive programming:** Invalid configurations and edge cases should be handled explicitly.
-- **Testability:** Core functionality should be independently verifiable through automated tests.
-- **Explainability:** Evaluation failures should provide meaningful reasons rather than only binary verdicts.
+- Deterministic evaluation where possible
+- Separation of concerns
+- Configuration-driven architecture
+- Backward compatibility
+- Defensive programming
+- Modular and reusable evaluation components
+- Automated regression testing
+- Explainable evaluation results
 
 ## Development Roadmap
 
-### Phase 1 — Core Evaluation Engine
+### Core Evaluation Engine — Completed
 
-- [x] Deterministic field evaluation
-- [x] Structured evaluation results
+- [x] Field-level evaluation
 - [x] Multi-test execution
-- [x] Configuration validation
+- [x] Structured evaluation reports
+- [x] Input validation
 - [x] Automated unit tests
 
-### Phase 2 — Configurable Test Framework
+### Configurable Evaluation Framework — Completed
 
-- [x] External JSON scenarios
-- [x] Reusable scenario loader
-- [x] Scenario loader tests
-- [ ] Enhanced scenario validation
-- [ ] Configurable evaluation rules
-- [ ] Command-line scenario selection
+- [x] External JSON configurations
+- [x] Scenario loader and exception handling
+- [x] Command-line scenario selection
+- [x] Multi-domain scenario support
+- [x] Configurable comparison strategies
+- [x] Rule validation
+- [x] CLI integration tests
 
-### Phase 3 — Conversational AI Evaluation
+### Conversational Simulation — Next
 
 - [ ] Simulated caller personas
+- [ ] Agent adapters
 - [ ] LLM integration
-- [ ] Multi-turn conversation simulation
-- [ ] Conversation recording
-- [ ] Behavioural assertions
-- [ ] Conversation termination rules
+- [ ] Multi-turn conversation orchestration
+- [ ] Conversation state and recording
+- [ ] Termination conditions and timeouts
+- [ ] Behavioural evaluation
 
-### Phase 4 — Backend Infrastructure
+### Backend Infrastructure
 
-- [ ] FastAPI integration
-- [ ] REST API endpoints
+- [ ] FastAPI
 - [ ] PostgreSQL persistence
+- [ ] REST API endpoints
 - [ ] Test execution history
-- [ ] Scenario management
 
-### Phase 5 — Voice AI Testing
+### Voice AI Evaluation
 
-- [ ] Speech-to-text integration
-- [ ] Text-to-speech integration
-- [ ] Voice conversation simulation
-- [ ] Silence and interruption testing
-- [ ] Latency measurement
+- [ ] Speech-to-text and text-to-speech
+- [ ] Audio-based agent interaction
+- [ ] Interruption and silence testing
+- [ ] Response latency measurement
 - [ ] Failure recovery evaluation
 
-### Phase 6 — Developer Experience
+### Developer Experience
 
 - [ ] Evaluation dashboard
-- [ ] Advanced reporting
-- [ ] Docker support
+- [ ] Improved CLI error reporting
+- [ ] Docker
 - [ ] Continuous integration
-- [ ] Comprehensive CLI
+- [ ] Packaging and licensing
 - [ ] Contributor documentation
 
-## Project Status
+## Current Limitations
 
-CallBench is under active development.
+CallBench currently evaluates supplied structured agent outputs. Live conversational simulation, audio interaction, and semantic LLM-based evaluation are planned but not yet implemented.
 
-The current implementation evaluates structured agent responses using deterministic rules. Live conversational simulation, audio processing and LLM-based behavioural evaluation are planned capabilities and are not yet implemented.
+The available comparison strategies are deterministic and do not infer semantic equivalence.
+
+Invalid CLI configurations may currently produce Python exception tracebacks.
 
 ## Contributing
 
-Feedback, feature suggestions and contributions are welcome.
-
-Potential contribution areas include evaluation strategies, scenario design, automated testing, conversational AI simulation and developer tooling.
-
-For substantial changes, consider opening an issue to discuss the proposed implementation before submitting a pull request.
+CallBench is under active development. Feedback, feature suggestions, and reproducible bug reports are welcome.
 
 ## Author
 
 **Sambhavi Pandey**
 
 GitHub: [@sambhavipandey15](https://github.com/sambhavipandey15)
-
----
-
-Building reliable conversational AI through reproducible testing, structured evaluation and measurable performance.

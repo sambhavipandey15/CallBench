@@ -1,8 +1,9 @@
 
 from evaluator import evaluate_field
+from comparators import validate_rule, is_finite_number
 
 
-def validate_config(ground_truth, fields):
+def validate_config(ground_truth, fields, rules=None):
     if not isinstance(ground_truth, dict):
         raise ValueError("Ground truth must be a dictionary")
 
@@ -20,6 +21,30 @@ def validate_config(ground_truth, fields):
 
     if len(fields) != len(set(fields)):
         raise ValueError("Duplicate fields are not allowed")
+
+    if rules is not None:
+        if not isinstance(rules, dict):
+            raise ValueError("Evaluation rules must be a dictionary")
+
+        for field, rule in rules.items():
+            if field not in fields:
+                raise ValueError(
+                    f"Evaluation rule defined for unknown field: {field}"
+                )
+
+            validate_rule(rule)
+
+            if rule["type"] == "case_insensitive":
+                if not isinstance(ground_truth[field], str):
+                    raise ValueError(
+                        f"Field '{field}' requires a string ground truth"
+                    )
+
+            if rule["type"] == "numeric_tolerance":
+                if not is_finite_number(ground_truth[field]):
+                    raise ValueError(
+                        f"Field '{field}' requires a numeric ground truth"
+                    )
 
 
 def validate_test_case(test):
@@ -39,8 +64,8 @@ def validate_test_case(test):
         raise ValueError("Agent output must be a dictionary")
 
 
-def run_test(ground_truth, test, fields):
-    validate_config(ground_truth, fields)
+def run_test(ground_truth, test, fields, rules=None):
+    validate_config(ground_truth, fields, rules)
     validate_test_case(test)
 
     overall_result = "PASS"
@@ -49,7 +74,12 @@ def run_test(ground_truth, test, fields):
     response = test["agent_output"]
 
     for field in fields:
-        result = evaluate_field(ground_truth, response, field)
+        rule = rules.get(field) if rules is not None else None
+
+        result = evaluate_field(
+            ground_truth, response, field, rule
+        )
+
         field_results[field] = result
 
         if result["status"] == "FAIL":
@@ -62,8 +92,8 @@ def run_test(ground_truth, test, fields):
     }
 
 
-def run_suite(ground_truth, test_cases, fields):
-    validate_config(ground_truth, fields)
+def run_suite(ground_truth, test_cases, fields, rules=None):
+    validate_config(ground_truth, fields, rules)
 
     if not isinstance(test_cases, list):
         raise ValueError("Test cases must be a list")
@@ -73,7 +103,7 @@ def run_suite(ground_truth, test_cases, fields):
     failed_tests = 0
 
     for test in test_cases:
-        result = run_test(ground_truth, test, fields)
+        result = run_test(ground_truth, test, fields, rules)
         test_results.append(result)
 
         if result["status"] == "PASS":
